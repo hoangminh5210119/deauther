@@ -1,163 +1,372 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-	<meta charset="utf-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#020304">
+    <title>ESP8266 DeautherK</title>
 
-	<meta
-		name="viewport"
-		content="width=device-width, initial-scale=0.8, minimal-ui">
+    <style>
+        :root {
+            --bg: #020304;
+            --glass: rgba(255,255,255,0.065);
+            --border: rgba(255,255,255,0.14);
+            --text: #f5f5f7;
+            --muted: rgba(245,245,247,0.55);
+            --accent: #30d158;
+        }
 
-	<meta
-		name="description"
-		content="ESP8266 DeautherK">
+        * {
+            box-sizing: border-box;
+        }
 
-	<meta
-		name="author"
-		content="ESP8266 DeautherK">
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
 
-	<meta
-		name="theme-color"
-		content="#0b1020">
+        body {
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "SF Pro Display",
+                "SF Pro Text",
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
 
-	<title>ESP8266 DeautherK</title>
+            background:
+                radial-gradient(
+                    700px 500px at 50% 35%,
+                    rgba(48,209,88,0.045),
+                    transparent 65%
+                ),
+                radial-gradient(
+                    800px 600px at 20% 10%,
+                    rgba(255,255,255,0.035),
+                    transparent 65%
+                ),
+                linear-gradient(
+                    145deg,
+                    #010202 0%,
+                    #050708 50%,
+                    #020304 100%
+                );
+        }
 
-	<link
-		rel="stylesheet"
-		href="style.css">
+        .loading {
+            position: relative;
+            width: min(420px, calc(100% - 32px));
+            padding: 42px 28px 34px;
+            text-align: center;
 
-	<script src="js/site.js"></script>
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,0.075),
+                    rgba(255,255,255,0.025)
+                );
+
+            border: 1px solid var(--border);
+            border-radius: 28px;
+
+            backdrop-filter:
+                blur(32px)
+                saturate(170%);
+
+            -webkit-backdrop-filter:
+                blur(32px)
+                saturate(170%);
+
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.17),
+                inset 1px 0 0 rgba(255,255,255,0.045),
+                0 30px 80px rgba(0,0,0,0.55);
+
+            overflow: hidden;
+
+            animation: appear 0.9s ease both;
+        }
+
+        .loading::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(255,255,255,0.10),
+                    transparent 25%,
+                    transparent 72%,
+                    rgba(255,255,255,0.025)
+                );
+
+            opacity: 0.7;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 24px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,0.12),
+                    rgba(255,255,255,0.035)
+                );
+
+            border: 1px solid rgba(255,255,255,0.17);
+
+            backdrop-filter:
+                blur(24px)
+                saturate(170%);
+
+            -webkit-backdrop-filter:
+                blur(24px)
+                saturate(170%);
+
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.20),
+                0 16px 40px rgba(0,0,0,0.4);
+
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+
+            text-shadow:
+                0 0 20px rgba(48,209,88,0.35);
+        }
+
+        .title {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+
+            text-shadow:
+                0 2px 5px rgba(0,0,0,0.6);
+        }
+
+        .subtitle {
+            margin: 8px 0 28px;
+            color: var(--muted);
+            font-size: 14px;
+            letter-spacing: 0.01em;
+        }
+
+        .spinner {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 18px;
+        }
+
+        .spinner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+
+            border:
+                3px solid
+                rgba(255,255,255,0.10);
+
+            border-top-color: var(--accent);
+            border-right-color: rgba(48,209,88,0.35);
+
+            animation:
+                spin 1.8s cubic-bezier(.4,0,.2,1) infinite;
+        }
+
+        .spinner::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+
+            background:
+                rgba(48,209,88,0.07);
+
+            box-shadow:
+                0 0 18px rgba(48,209,88,0.12);
+        }
+
+        .status {
+            color: rgba(245,245,247,0.62);
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+
+        .dots::after {
+            content: "";
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        .progress {
+            width: 100%;
+            height: 3px;
+            margin-top: 24px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.07);
+        }
+
+        .progress-bar {
+            width: 28%;
+            height: 100%;
+            border-radius: inherit;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(48,209,88,0.25),
+                    var(--accent),
+                    rgba(48,209,88,0.25),
+                    transparent
+                );
+
+            box-shadow:
+                0 0 14px rgba(48,209,88,0.40),
+                0 0 30px rgba(48,209,88,0.12);
+
+            animation:
+                progress 4.5s cubic-bezier(.25,.8,.25,1) infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes progress {
+            0% {
+                transform: translateX(-120%);
+            }
+
+            100% {
+                transform: translateX(450%);
+            }
+        }
+
+        @keyframes dots {
+            0% {
+                content: "";
+            }
+
+            25% {
+                content: ".";
+            }
+
+            50% {
+                content: "..";
+            }
+
+            75%,
+            100% {
+                content: "...";
+            }
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .loading {
+                padding: 34px 22px 28px;
+                border-radius: 25px;
+            }
+
+            .logo {
+                width: 70px;
+                height: 70px;
+                margin-bottom: 20px;
+                border-radius: 21px;
+                font-size: 28px;
+            }
+
+            .title {
+                font-size: 21px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
 </head>
 
+<body>
 
-<body onload="loadLang()">
+    <main class="loading">
+        <div class="content">
 
-	<div class="container">
+            <div class="logo">K</div>
 
-		<div class="row">
+            <h1 class="title">
+                ESP8266 DeautherK
+            </h1>
 
-			<div class="col-12">
+            <p class="subtitle">
+                Dark Liquid Glass Interface
+            </p>
 
-				<!-- Error message -->
-				<div
-					id="error"
-					class="hide">
-				</div>
+            <div class="spinner"></div>
 
+            <div class="status">
+                Initializing<span class="dots"></span>
+            </div>
 
-				<!-- Header -->
-				<h1
-					class="header"
-					data-translate="warning">
+            <div class="progress">
+                <div class="progress-bar"></div>
+            </div>
 
-					ESP8266 DeautherK
+        </div>
+    </main>
 
-				</h1>
-
-
-				<!-- Warning / Disclaimer -->
-				<p
-					class="centered"
-					data-translate="disclaimer">
-
-					This project is a proof of concept
-					for testing and educational purposes.
-
-					<br><br>
-
-					Neither the ESP8266, nor its SDK
-					was meant or built for such purposes.
-					Bugs can occur!
-
-					<br><br>
-
-					Use it only against your own
-					networks and devices!
-
-					<br><br>
-
-					It uses valid Wi-Fi frames described
-					in the IEEE 802.11 standard and does
-					not block or disrupt any frequencies.
-
-					<br><br>
-
-					Please check the legal regulations
-					in your country before using it.
-
-					<br><br>
-
-					Please use this project only for
-					authorized security testing,
-					research and educational purposes.
-
-					<br><br>
-
-					For more information visit:
-
-				</p>
-
-
-				<!-- Continue button -->
-				<p class="centered bold">
-
-					<a
-						class="button"
-						href="scan.html"
-						data-translate="disclaimer-button">
-
-						I have read and understood
-						the notice above
-
-					</a>
-
-				</p>
-
-
-				<!-- Footer -->
-				<div id="copyright">
-
-					<a
-						href="https://github.com/SpacehuhnTech/esp8266_deauther/wiki"
-						target="_blank">
-
-						Wiki
-
-					</a>
-
-					&nbsp;|&nbsp;
-
-					<a
-						href="https://github.com/SpacehuhnTech/esp8266_deauther"
-						target="_blank">
-
-						Original Project
-
-					</a>
-
-					<br><br>
-
-					<strong>
-						ESP8266 DeautherK
-					</strong>
-
-					<br>
-
-					Version 1.0
-
-					<br><br>
-
-					Based on the
-					ESP8266 Deauther project.
-
-				</div>
-
-			</div>
-
-		</div>
-
-	</div>
+    <script>
+        // Loading trong 15 giây rồi chuyển sang giao diện chính.
+        setTimeout(function () {
+            window.location.replace("scan.html");
+        }, 15000);
+    </script>
 
 </body>
-
 </html>
