@@ -1664,7 +1664,7 @@ void CLI::runCommand(String input) {
     }
 
     WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid, password);
+    WiFi.begin(ssid.c_str(), password.c_str());
   }
 
   // ===== NOT FOUND ===== //
